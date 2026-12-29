@@ -44,10 +44,10 @@ class Organisation extends ModelBase
             return $this->venues[$venue];
         }
 
-        $keyName = array_search($venue, array_column($this->venues, 'name'), true);
-
-        if (array_key_exists($keyName, $this->venues)) {
-            return $this->venues[$keyName];
+        foreach ($this->venues as $candidate) {
+            if ($candidate->name === $venue) {
+                return $candidate;
+            }
         }
 
         return null;

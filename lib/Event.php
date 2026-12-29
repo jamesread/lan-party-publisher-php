@@ -3,7 +3,6 @@
 namespace LanPartyPublisherPhp;
 
 use DateTime;
-use LanPartyPublisherPhp\Enums\SleepingEnum;
 
 class Event extends ModelBase
 {
@@ -11,7 +10,7 @@ class Event extends ModelBase
 
     public ?string $eventStatus = null;
 
-    public int $eventAttendanceMode = 0;
+    public ?int $eventAttendanceMode = null;
 
     public ?string $startDate = null;
 
@@ -26,23 +25,23 @@ class Event extends ModelBase
     /** @var array<int, Ticket> */
     public array $tickets = [];
 
-    public int $sleeping = 0;
+    public ?int $sleeping = null;
 
-    public bool $hasShowers = false;
+    public ?bool $hasShowers = null;
 
-    public int $alcoholPolicy = 0;
+    public ?int $alcoholPolicy = null;
 
-    public int $smokingPolicy = 0;
+    public ?int $smokingPolicy = null;
 
-    public int $agePolicy = 0;
+    public ?int $agePolicy = null;
 
-    public int $foodPolicy = 0;
+    public ?int $foodPolicy = null;
 
-    public int $networkConnectionMbps = 0;
+    public ?int $networkConnectionMbps = null;
 
-    public int $internetConnectionMbps = 0;
+    public ?int $internetConnectionMbps = null;
 
-    public int $wifiConnectionMbps = 0;
+    public ?int $wifiConnectionMbps = null;
 
     public ?string $description = null;
 
@@ -58,8 +57,6 @@ class Event extends ModelBase
             $apiVersion,
             $publisherUniqueId,
         );
-
-        $this->sleeping = SleepingEnum::NOT_ARRANGED->value;
     }
 
     /**
