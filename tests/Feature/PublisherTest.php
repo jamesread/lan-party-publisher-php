@@ -264,6 +264,32 @@ describe('Array Output', function (): void {
     });
 });
 
+describe('Venue lookup', function (): void {
+    it('throws when an event is added to a venue name that does not exist', function (): void {
+        $publisher = Publisher::make()
+            ->createOrganisation('Test Organisation')
+            ->createVenue('Test Venue');
+
+        expect(fn (): Publisher => $publisher->createEvent('Missing Venue', 'Test Event'))
+            ->toThrow(Exception::class, 'Venue not found');
+
+        expect($publisher->getOrganisation()->venues[0]->events)->toBe([]);
+    });
+
+    it('finds a venue by name when it is not the first', function (): void {
+        $publisher = Publisher::make()
+            ->createOrganisation('Test Organisation')
+            ->createVenue('Venue A')
+            ->createVenue('Venue B')
+            ->createEvent('Venue B', 'Test Event');
+
+        $venues = $publisher->getOrganisation()->venues;
+
+        expect($venues[0]->events)->toBe([])
+            ->and($venues[1]->events)->toHaveCount(1);
+    });
+});
+
 describe('Unknown values', function (): void {
     it('omits event properties that were not set, rather than claiming false or 0', function (): void {
         $json = Publisher::make()
