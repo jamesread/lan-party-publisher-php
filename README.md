@@ -32,3 +32,25 @@ php examples/basic.php
 ```
 
 For a full real-world document matching the standard's reference output, see [examples/pixelPit.php](examples/pixelPit.php) (based on [pixel-pit.json](https://github.com/jamesread/lan-party-publishing-standard/blob/main/example-outputs/pixel-pit.json)).
+
+## Aggregators and provenance
+
+Listing sites that re-publish other organisers' events (standard v2.2) can name themselves as the publisher, list many organisations, and record where each record came from:
+
+```php
+use LanPartyPublisherPhp\Provenance;
+use LanPartyPublisherPhp\Publisher;
+
+$publisher = Publisher::makeAggregate()
+    ->setPublisher('lanlist.info', 'lanlist.info', 'https://lanlist.info', 'https://lanlist.info/contact');
+
+// A record from an organiser's own feed: keep its origin and add yourself to `via`.
+$publisher->createOrganisation('Pixel Pit LAN', [
+    'publisherUniqueId' => 412,
+    'provenance' => Provenance::make('pixelpitlan.example.org', 'pixel-pit-lan')->via('lanlist.info'),
+]);
+
+echo $publisher->toJson(); // { "publisher": {...}, "organisations": [...] }
+```
+
+When importing, skip any record for which `$provenance->isLoopFor('your.domain')` is true: it is one of your own records coming back. The tests validate output against a copy of the standard's schema in `tests/fixtures/`.

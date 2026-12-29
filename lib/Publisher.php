@@ -11,23 +11,80 @@ class Publisher
 
     private ?Organisation $organizer = null;
 
+    /** @var array<int, Organisation> */
+    private array $organisations = [];
+
+    private ?PublisherInfo $publisher = null;
+
+    private bool $aggregate = false;
+
     public static function make(): self
     {
         return new self();
     }
 
     /**
+     * A publisher for an aggregator: the document lists its organisations in "organisations",
+     * however many there are.
+     */
+    public static function makeAggregate(): self
+    {
+        $publisher = new self();
+        $publisher->aggregate = true;
+
+        return $publisher;
+    }
+
+    /**
+     * Says who produced the document: the root "publisher" object. $id is the publisher's
+     * domain name, such as lanlist.info.
+     */
+    public function setPublisher(string $id, ?string $name = null, ?string $url = null, ?string $termsUrl = null): self
+    {
+        $this->publisher = new PublisherInfo($id, $name, $url, $termsUrl);
+
+        return $this;
+    }
+
+    public function getPublisher(): ?PublisherInfo
+    {
+        return $this->publisher;
+    }
+
+    /**
+     * Adds an organisation and makes it the current one, which createVenue(), addVenues(),
+     * createEvent() and addEvents() work on.
+     *
      * @param array<string, mixed> $opts
      */
     public function createOrganisation(string $name, array $opts = []): self
     {
-        $this->organizer = new Organisation($name);
+        $organisation = new Organisation($name);
 
         if (!empty($opts)) {
-            ModelBase::applyOptions($this->organizer, $opts);
+            ModelBase::applyOptions($organisation, $opts);
         }
 
+        return $this->addOrganisation($organisation);
+    }
+
+    /**
+     * Adds an organisation and makes it the current one.
+     */
+    public function addOrganisation(Organisation $organisation): self
+    {
+        $this->organisations[] = $organisation;
+        $this->organizer = $organisation;
+
         return $this;
+    }
+
+    /**
+     * @return array<int, Organisation>
+     */
+    public function getOrganisations(): array
+    {
+        return $this->organisations;
     }
 
     /**
@@ -98,11 +155,22 @@ class Publisher
     {
         $generator = 'lan-party-publisher-php ' . InstalledVersions::getVersion('jamesread/lan-party-publisher-php');
 
-        return [
+        $document = [
             '$schema' => self::SCHEMA_URL,
             'generator' => $generator,
-            'organisation' => $this->organizer,
         ];
+
+        if ($this->publisher instanceof PublisherInfo) {
+            $document['publisher'] = $this->publisher;
+        }
+
+        if ($this->aggregate || count($this->organisations) > 1) {
+            $document['organisations'] = $this->organisations;
+        } else {
+            $document['organisation'] = $this->organizer;
+        }
+
+        return $document;
     }
 
     public function toJson(): string
