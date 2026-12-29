@@ -18,6 +18,8 @@ class ModelBase
         'availabilityEnds',
     ];
 
+    public ?Provenance $provenance = null;
+
     public function __construct(
         public string|null $name = null,
         public string $apiType = '?',

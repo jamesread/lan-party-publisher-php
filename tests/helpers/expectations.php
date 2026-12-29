@@ -1,5 +1,7 @@
 <?php
 
+use Opis\JsonSchema\Validator;
+use Opis\JsonSchema\Errors\ErrorFormatter;
 use Composer\InstalledVersions;
 use LanPartyPublisherPhp\Publisher;
 
@@ -242,4 +244,30 @@ function expectedPixelPitOrganisation(): array
             ],
         ],
     ];
+}
+
+/**
+ * Validates a JSON document against the copy of the LPPS v2 schema in tests/fixtures, and
+ * returns the first error, or null when it is valid.
+ */
+function lppsSchemaError(string $json): ?string
+{
+    static $validator = null;
+    static $schema = null;
+
+    if ($validator === null) {
+        $validator = new Validator();
+        $schema = json_decode((string) file_get_contents(__DIR__ . '/../fixtures/lan-party-publishing-standard-v2.schema'));
+    }
+
+    $result = $validator->validate(json_decode($json), $schema);
+
+    if ($result->isValid()) {
+        return null;
+    }
+
+    $error = $result->error();
+    $formatter = new ErrorFormatter();
+
+    return json_encode($formatter->format($error), JSON_UNESCAPED_SLASHES) ?: 'invalid';
 }
