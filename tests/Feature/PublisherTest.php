@@ -263,3 +263,35 @@ describe('Array Output', function (): void {
         ]);
     });
 });
+
+describe('Unknown values', function (): void {
+    it('omits event properties that were not set, rather than claiming false or 0', function (): void {
+        $json = Publisher::make()
+            ->createOrganisation('Test Organisation')
+            ->createVenue('Test Venue')
+            ->createEvent('Test Venue', 'Test Event')
+            ->toJson();
+
+        $event = json_decode($json, true)['organisation']['venues'][0]['events'][0];
+
+        foreach ([
+            'eventAttendanceMode', 'sleeping', 'hasShowers', 'alcoholPolicy', 'smokingPolicy',
+            'agePolicy', 'foodPolicy', 'networkConnectionMbps', 'internetConnectionMbps', 'wifiConnectionMbps',
+        ] as $property) {
+            expect($event)->not->toHaveKey($property);
+        }
+    });
+
+    it('keeps stated false and 0 values', function (): void {
+        $json = Publisher::make()
+            ->createOrganisation('Test Organisation')
+            ->createVenue('Test Venue')
+            ->createEvent('Test Venue', 'Test Event', ['hasShowers' => false, 'sleeping' => 0])
+            ->toJson();
+
+        $event = json_decode($json, true)['organisation']['venues'][0]['events'][0];
+
+        expect($event['hasShowers'])->toBeFalse()
+            ->and($event['sleeping'])->toBe(0);
+    });
+});

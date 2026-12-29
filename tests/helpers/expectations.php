@@ -67,17 +67,7 @@ function expectedEvent(array $overrides = []): array
         'apiType' => 'Event',
         'apiVersion' => 2,
         'publisherUniqueId' => 'test-event',
-        'eventAttendanceMode' => 0,
         'tickets' => [],
-        'sleeping' => 0,
-        'hasShowers' => false,
-        'alcoholPolicy' => 0,
-        'smokingPolicy' => 0,
-        'agePolicy' => 0,
-        'foodPolicy' => 0,
-        'networkConnectionMbps' => 0,
-        'internetConnectionMbps' => 0,
-        'wifiConnectionMbps' => 0,
     ], $overrides);
 }
 
