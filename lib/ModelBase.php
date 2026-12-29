@@ -31,9 +31,19 @@ class ModelBase
         }
     }
 
+    /**
+     * Longest publisherUniqueId the standard allows.
+     */
+    public const int PUBLISHER_UNIQUE_ID_MAX_LENGTH = 64;
+
+    /**
+     * Builds a publisherUniqueId that meets the standard's format from a name: lowercase letters,
+     * digits and '-', at most 64 characters.
+     */
     public static function publisherUniqueIdFromName(string $name): string
     {
         $slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $name) ?? '', '-'));
+        $slug = rtrim(substr($slug, 0, self::PUBLISHER_UNIQUE_ID_MAX_LENGTH), '-');
 
         return $slug !== '' ? $slug : 'unknown';
     }

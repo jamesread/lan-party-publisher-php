@@ -321,3 +321,17 @@ describe('Unknown values', function (): void {
             ->and($event['sleeping'])->toBe(0);
     });
 });
+
+describe('Publisher unique IDs', function (): void {
+    it('generates IDs that meet the standard format', function (string $name): void {
+        $id = Venue::publisherUniqueIdFromName($name);
+
+        expect($id)->toMatch('/^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/');
+    })->with([
+        'simple' => 'Test Venue',
+        'punctuation' => 'Pixel Pit LAN #42!',
+        'long' => str_repeat('Very Long Venue Name ', 10),
+        'long with separator at the cut' => str_repeat('a', 63) . ' b',
+        'no usable characters' => '###',
+    ]);
+});
