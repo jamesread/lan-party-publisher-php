@@ -19,6 +19,8 @@ Library major versions align with the standard major version:
 
 Use v1.x of this library when publishing against standard v1. Use v2.x when publishing against standard v2. See the [standard repository](https://github.com/jamesread/lan-party-publishing-standard) for the specification, JSON schemas, and migration notes. See [CHANGELOG.md](CHANGELOG.md) for library release notes.
 
+Every document names the library version and the exact standard version it was written for in the root `generator` field, for example `lan-party-publisher-php 2.4.0 (LPPS 2.2.0)`. In code, they are `Publisher::libraryVersion()` and `Publisher::SPEC_VERSION`.
+
 ## Using the PHP Library
 
 ```shell

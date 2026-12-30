@@ -9,6 +9,13 @@ class Publisher
 {
     public const SCHEMA_URL = 'https://raw.githubusercontent.com/jamesread/lan-party-publishing-standard/main/lan-party-publishing-standard-v2.schema';
 
+    /**
+     * The version of the LAN Party Publishing Standard this library outputs.
+     */
+    public const SPEC_VERSION = '2.2.0';
+
+    public const PACKAGE_NAME = 'jamesread/lan-party-publisher-php';
+
     private ?Organisation $organizer = null;
 
     /** @var array<int, Organisation> */
@@ -153,11 +160,9 @@ class Publisher
      */
     public function toArray(): array
     {
-        $generator = 'lan-party-publisher-php ' . InstalledVersions::getVersion('jamesread/lan-party-publisher-php');
-
         $document = [
             '$schema' => self::SCHEMA_URL,
-            'generator' => $generator,
+            'generator' => self::generator(),
         ];
 
         if ($this->publisher instanceof PublisherInfo) {
@@ -171,6 +176,23 @@ class Publisher
         }
 
         return $document;
+    }
+
+    /**
+     * The library's own version, as Composer installed it, such as 2.4.0 or dev-main.
+     */
+    public static function libraryVersion(): string
+    {
+        return InstalledVersions::getPrettyVersion(self::PACKAGE_NAME) ?? 'unknown';
+    }
+
+    /**
+     * The "generator" string: the library, its version and the spec version it outputs,
+     * such as "lan-party-publisher-php 2.4.0 (LPPS 2.2.0)".
+     */
+    public static function generator(): string
+    {
+        return 'lan-party-publisher-php ' . self::libraryVersion() . ' (LPPS ' . self::SPEC_VERSION . ')';
     }
 
     public function toJson(): string
