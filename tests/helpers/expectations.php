@@ -9,7 +9,7 @@ function createSchemaStructure(): array
 {
     return [
         '$schema' => Publisher::SCHEMA_URL,
-        'generator' => 'lan-party-publisher-php ' . InstalledVersions::getVersion('jamesread/lan-party-publisher-php'),
+        'generator' => 'lan-party-publisher-php ' . InstalledVersions::getPrettyVersion('jamesread/lan-party-publisher-php') . ' (LPPS 2.2.0)',
     ];
 }
 
